@@ -1,0 +1,85 @@
+name: crm_ahmed
+description: "CRM Ahmed — Call Center + Reception"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  http: ^1.6.0
+  http_parser: ^4.1.2
+  shared_preferences: ^2.5.5
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  intl: 0.20.2
+  image_picker: ^1.2.3
+  cached_network_image: ^3.4.1
+  google_fonts: ^8.2.1
+  flutter_svg: ^2.3.0
+  path_provider: ^2.1.5
+  url_launcher: ^6.3.2
+  window_manager: ^0.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  web:
+    generate: true
+  windows:
+    generate: true
+  image_path: "asset/app_logo.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "asset/app_logo.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/reception/v2/img/
+    - assets/reception/v2/svg/
+    - assets/reception/images/
+    - assets/reception/icons/
+    - assets/reception/sources/
+    - assets/reception/status/
+    - assets/reception/profile/
+    - assets/prof/
+    - asset/icon profile/
+    - asset/Modern Villa with Reflecting Pool and SUV.png
+    - asset/Luxury Tropical Villa Resort by the Pool.png
+    - asset/Modern Blue-and-White Dental Clinic.png
+    - asset/Glowing Teal Tooth Waves.png
+    - asset/app_logo.png
+    - asset/app_logo_clear.png
+    - asset/ffب.PNG
+    - asset/Premium Gold and Teal Real Estate Emblem.png
+    - asset/Modern Luxury Villas at Golden Hour.jpg
+    - asset/Golden-Hour Modern Villa Boulevard.png
+    - asset/Luxury Villas at Twilight.png
+    - asset/amad.png
+    - asset/bosala.png
+
+  fonts:
+    - family: LamaSans
+      fonts:
+        - asset: assets/fonts/LamaSans-Regular.otf
+          weight: 400
+        - asset: assets/fonts/LamaSans-Medium.otf
+          weight: 500
+        - asset: assets/fonts/LamaSans-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/LamaSans-Bold.otf
+          weight: 700
