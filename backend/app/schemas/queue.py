@@ -20,6 +20,7 @@ class QueueItemIn(ORMModel):
     source: str = Field(default="manual", max_length=40)
     note: str | None = Field(default=None, max_length=500)
     called_at: datetime | None = None
+    walk_in: bool = False
 
     @field_validator("name", "phone", "source")
     @classmethod

@@ -708,47 +708,53 @@ class _QueueColumnView extends StatelessWidget {
                     colors: [color, color.withValues(alpha: 0.82)],
                   ),
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${column.items.length}',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                    Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${column.items.length}',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            column.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        _CallNextButton(column: column),
+                        if (!column.isSystem)
+                          IconButton(
+                            tooltip: 'حذف العمود',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => unawaited(
+                              context.read<QueueController>().deleteColumn(column.id),
+                            ),
+                            icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+                          ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        column.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cairo(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    _CallNextButton(column: column),
-                    if (!column.isSystem)
-                      IconButton(
-                        tooltip: 'حذف العمود',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => unawaited(
-                          context.read<QueueController>().deleteColumn(column.id),
-                        ),
-                        icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
-                      ),
+                    const SizedBox(height: 8),
+                    _WalkInNameBar(columnId: column.id),
                   ],
                 ),
               ),
@@ -790,6 +796,99 @@ class _QueueColumnView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _WalkInNameBar extends StatefulWidget {
+  const _WalkInNameBar({required this.columnId});
+
+  final String columnId;
+
+  @override
+  State<_WalkInNameBar> createState() => _WalkInNameBarState();
+}
+
+class _WalkInNameBarState extends State<_WalkInNameBar> {
+  final _ctrl = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final name = _ctrl.text.trim();
+    if (name.isEmpty || _saving) return;
+    setState(() => _saving = true);
+    final added = await context.read<QueueController>().addWalkInName(
+          columnId: widget.columnId,
+          name: name,
+        );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (added != null) _ctrl.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 34,
+            child: TextField(
+              controller: _ctrl,
+              enabled: !_saving,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => unawaited(_add()),
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF123B70),
+              ),
+              decoration: InputDecoration(
+                hintText: 'اسم غير مسجل',
+                hintStyle: GoogleFonts.cairo(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: ReceptionTokens.navy.withValues(alpha: 0.42),
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          height: 34,
+          child: FilledButton(
+            onPressed: _saving ? null : () => unawaited(_add()),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF123B70),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              visualDensity: VisualDensity.compact,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              'إضافة',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 11),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1018,7 +1117,9 @@ class _PatientFace extends StatelessWidget {
                 ),
               ),
               Text(
-                '${patient.displayCode}  •  ${patient.phone}',
+                patient.walkIn
+                    ? 'اسم يدوي في الطابور'
+                    : '${patient.displayCode}  •  ${patient.phone}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(

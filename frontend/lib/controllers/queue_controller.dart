@@ -197,7 +197,7 @@ class QueueController extends ChangeNotifier {
     int? index,
   }) async {
     await ensureCurrentDay();
-    _upsertCatalog(patient);
+    if (!patient.walkIn) _upsertCatalog(patient);
     final existing = columnOf(patient.id);
     if (existing != null) {
       await movePatient(
@@ -226,6 +226,23 @@ class QueueController extends ChangeNotifier {
     await _persist();
     _scheduleChangeBackup();
     notifyListeners();
+  }
+
+  Future<QueuePatient?> addWalkInName({
+    required String columnId,
+    required String name,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return null;
+    final patient = QueuePatient.walkIn(
+      trimmed.length > 120 ? trimmed.substring(0, 120) : trimmed,
+    );
+    await addToColumn(
+      patient: patient,
+      columnId: columnId,
+      source: 'walk_in',
+    );
+    return patient;
   }
 
   Future<void> movePatient({

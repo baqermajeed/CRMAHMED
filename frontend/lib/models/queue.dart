@@ -16,6 +16,7 @@ class QueuePatient {
     this.patientNumber,
     this.governorate,
     this.createdAt,
+    this.walkIn = false,
   });
 
   final String id;
@@ -27,8 +28,18 @@ class QueuePatient {
   final int? patientNumber;
   final String? governorate;
   final DateTime? createdAt;
+  final bool walkIn;
 
-  String get displayCode => patientNumber == null ? '#—' : '#$patientNumber';
+  String get displayCode => walkIn
+      ? 'يدوي'
+      : (patientNumber == null ? '#—' : '#$patientNumber');
+
+  factory QueuePatient.walkIn(String name) => QueuePatient(
+        id: 'walkin_${DateTime.now().microsecondsSinceEpoch}',
+        name: name.trim(),
+        phone: '',
+        walkIn: true,
+      );
 
   factory QueuePatient.fromCustomer(Customer c) => QueuePatient(
         id: c.id,
@@ -52,6 +63,8 @@ class QueuePatient {
         patientNumber: (json['patient_number'] as num?)?.toInt(),
         governorate: json['governorate'] as String?,
         createdAt: _parseDate(json['created_at']),
+        walkIn: json['walk_in'] == true ||
+            ((json['id'] ?? json['patient_id'] ?? '') as String).startsWith('walkin_'),
       );
 
   Map<String, dynamic> toJson() => {
@@ -65,6 +78,7 @@ class QueuePatient {
         'patient_number': patientNumber,
         'governorate': governorate,
         'created_at': createdAt?.toUtc().toIso8601String(),
+        'walk_in': walkIn,
       };
 }
 
