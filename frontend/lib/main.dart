@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/booking_controller.dart';
 import 'controllers/customer_controller.dart';
+import 'controllers/queue_controller.dart';
 import 'controllers/report_controller.dart';
 import 'controllers/ticket_controller.dart';
 import 'core/api_client.dart';
@@ -17,6 +18,7 @@ import 'services/auth_service.dart';
 import 'services/booking_service.dart';
 import 'services/customer_service.dart';
 import 'services/deal_service.dart';
+import 'services/queue_service.dart';
 import 'services/report_service.dart';
 import 'services/reservation_service.dart';
 import 'services/ticket_service.dart';
@@ -65,6 +67,13 @@ class CrmAhmedApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => TicketController(TicketService(api)),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => QueueController(
+            queueService: QueueService(api),
+            customerService: CustomerService(api),
+            cache: cache,
+          ),
         ),
       ],
       child: MaterialApp(

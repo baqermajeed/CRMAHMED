@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/booking_controller.dart';
+import '../../controllers/queue_controller.dart';
 import '../../controllers/ticket_controller.dart';
 import '../../core/api_client.dart';
 import '../../core/reception_tokens.dart';
@@ -159,6 +160,7 @@ class _ReceptionBookingsDialogState extends State<ReceptionBookingsDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('تم تأكيد حضور «$existingName»')),
       );
+      await _enqueueApprovedPatient(ok.customerId ?? existingId, createdTodayOnly: true);
       await _load();
       return;
     }
@@ -194,7 +196,31 @@ class _ReceptionBookingsDialogState extends State<ReceptionBookingsDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('تم إنشاء الملف وتأكيد الحضور')),
     );
+    await _enqueueApprovedPatient(ok.customerId, createdTodayOnly: false);
     await _load();
+  }
+
+  Future<void> _enqueueApprovedPatient(
+    String? customerId, {
+    required bool createdTodayOnly,
+  }) async {
+    if (customerId == null || customerId.isEmpty) return;
+    try {
+      final customer =
+          await CustomerService(context.read<ApiClient>()).get(customerId);
+      if (!mounted) return;
+      final queue = context.read<QueueController>();
+      if (createdTodayOnly) {
+        await queue.maybeAutoEnqueueIfCreatedToday(customer);
+      } else {
+        await queue.maybeAutoEnqueueNewPatient(
+          customer,
+          source: 'auto_booking',
+        );
+      }
+    } catch (_) {
+      // Queue stays local; booking confirmation already succeeded.
+    }
   }
 
   @override

@@ -37,6 +37,10 @@ flutter run -d windows
 
 أو:
 
+الإنتاج يستخدم افتراضياً: `https://crm.alfayrozdent.com`
+
+للتطوير المحلي:
+
 ```bash
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```

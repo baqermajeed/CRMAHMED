@@ -31,3 +31,6 @@ webdashboard/*.local
 # OS
 Thumbs.db
 .DS_Store
+
+# Local archives
+frontend.zip

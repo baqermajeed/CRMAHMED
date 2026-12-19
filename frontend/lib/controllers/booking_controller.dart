@@ -15,7 +15,8 @@ class BookingController extends ChangeNotifier {
   final CacheService _cache;
 
   static const int pageSize = 30;
-  static const String _cachePrefix = 'bookings';
+  /// Bumped so stale Hive pages from older API hosts are discarded.
+  static const String _cachePrefix = 'bookings_v2';
 
   List<Booking> items = [];
   bool loading = false;
@@ -126,7 +127,15 @@ class BookingController extends ChangeNotifier {
         page: 1,
         pageSize: pageSize,
       );
-      _mergePage(1, result.items);
+      // Filters may have changed while the request was in flight.
+      if (status != _activeStatus || search != _activeSearch) return;
+      // Replace page 1 entirely so an empty server response clears stale cache rows.
+      if (currentPage <= 1) {
+        items = List<Booking>.from(result.items);
+        currentPage = 1;
+      } else {
+        _mergePage(1, result.items);
+      }
       hasMore = result.hasMore;
       totalCount = result.total;
       notifyListeners();
@@ -228,15 +237,18 @@ class BookingController extends ChangeNotifier {
 
   void _mergePage(int page, List<Booking> pageItems) {
     final start = (page - 1) * pageSize;
-    if (start >= items.length) {
-      items.addAll(pageItems);
+    if (page == 1 && pageItems.isEmpty) {
+      items = <Booking>[];
       return;
     }
-    final end = (start + pageItems.length).clamp(start, items.length);
-    items.replaceRange(start, end, pageItems);
-    if (end < start + pageItems.length) {
-      items.addAll(pageItems.sublist(end - start));
+    if (start >= items.length) {
+      if (pageItems.isNotEmpty) items.addAll(pageItems);
+      return;
     }
+    // Drop the old slot for this page, then insert the fresh slice.
+    // Empty pageItems correctly shrinks the list (unlike replaceRange(0,0,[])).
+    final oldEnd = (start + pageSize).clamp(start, items.length);
+    items.replaceRange(start, oldEnd, pageItems);
   }
 
   String _cacheKey({
@@ -364,10 +376,20 @@ class BookingController extends ChangeNotifier {
     try {
       await _service.delete(bookingId);
       items.removeWhere((b) => b.id == bookingId);
+      if (totalCount != null && totalCount! > 0) totalCount = totalCount! - 1;
       unawaited(_invalidateCache());
       notifyListeners();
       return true;
     } on ApiException catch (e) {
+      // Already gone on server (stale Hive cache) — drop local ghost row.
+      if (e.statusCode == 404) {
+        items.removeWhere((b) => b.id == bookingId);
+        if (totalCount != null && totalCount! > 0) totalCount = totalCount! - 1;
+        unawaited(_invalidateCache());
+        error = null;
+        notifyListeners();
+        return true;
+      }
       error = e.message;
       notifyListeners();
       return false;

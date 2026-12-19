@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/customer_controller.dart';
+import '../../controllers/queue_controller.dart';
 import '../../core/reception_tokens.dart';
 import '../../models/customer.dart';
 import '../../utils/enums.dart';
@@ -16,6 +17,7 @@ import '../../widgets/reception/reception_search_bar.dart';
 import '../../widgets/staff_avatar.dart';
 import 'create_patient_dialog.dart';
 import 'patient_profile_dialog.dart';
+import 'queue_dialog.dart';
 import 'reception_bookings_dialog.dart';
 
 class ReceptionHome extends StatefulWidget {
@@ -37,7 +39,10 @@ class _ReceptionHomeState extends State<ReceptionHome> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadPatients());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_loadPatients());
+      unawaited(context.read<QueueController>().start());
+    });
   }
 
   @override
@@ -125,7 +130,14 @@ class _ReceptionHomeState extends State<ReceptionHome> {
         ),
       ),
     );
+    await context.read<QueueController>().maybeAutoEnqueueNewPatient(created);
     await _loadPatients();
+  }
+
+  Future<void> _openQueue() async {
+    await context.read<QueueController>().startIfNeeded();
+    if (!mounted) return;
+    await QueueManagementDialog.show(context);
   }
 
   @override
@@ -280,6 +292,7 @@ class _ReceptionHomeState extends State<ReceptionHome> {
               selected: _nav,
               onHome: () => setState(() => _nav = 0),
               onBookings: () => unawaited(_openBookings()),
+              onQueue: () => unawaited(_openQueue()),
               onAddPatient: () => unawaited(_addPatient()),
             ),
           ],
@@ -741,12 +754,14 @@ class _Sidebar extends StatelessWidget {
     required this.selected,
     required this.onHome,
     required this.onBookings,
+    required this.onQueue,
     required this.onAddPatient,
   });
 
   final int selected;
   final VoidCallback onHome;
   final VoidCallback onBookings;
+  final VoidCallback onQueue;
   final VoidCallback onAddPatient;
 
   @override
@@ -830,6 +845,13 @@ class _Sidebar extends StatelessWidget {
                     label: 'الحجوزات',
                     selected: false,
                     onTap: onBookings,
+                  ),
+                  const SizedBox(height: 10),
+                  _SideItem(
+                    icon: Icons.view_week_rounded,
+                    label: 'إدارة الطابور',
+                    selected: false,
+                    onTap: onQueue,
                   ),
                   const SizedBox(height: 10),
                   _SideItem(

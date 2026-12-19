@@ -2,7 +2,7 @@ class AppConstants {
   /// عنوان الباكند (يمكن تجاوزه بـ --dart-define=API_BASE_URL=...)
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
+    defaultValue: 'https://crm.alfayrozdent.com',
   );
 
   static const String tokenKey = 'access_token';

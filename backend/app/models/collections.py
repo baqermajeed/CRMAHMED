@@ -9,3 +9,5 @@ class Collections:
     TICKETS = "tickets"
     DOCTORS = "doctors"
     COUNTERS = "counters"
+    QUEUE_BACKUPS = "queue_backups"
+    QUEUE_LATEST = "queue_latest"

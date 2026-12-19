@@ -5,6 +5,7 @@ from app.routers import (
     bookings,
     customers,
     deals,
+    queue,
     reports,
     reservations,
     tickets,
@@ -23,3 +24,4 @@ api_router.include_router(reservations.router)
 api_router.include_router(tickets.router)
 api_router.include_router(tickets.doctors_router)
 api_router.include_router(reports.router)
+api_router.include_router(queue.router)

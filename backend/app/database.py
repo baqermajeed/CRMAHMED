@@ -65,3 +65,7 @@ async def _ensure_indexes(db: AsyncIOMotorDatabase) -> None:
     await db.tickets.create_index([("status", 1), ("created_at", -1)])
     await db.doctors.create_index("name")
     await db.doctors.create_index("phone", unique=True)
+    await db.queue_backups.create_index("queue_date")
+    await db.queue_backups.create_index("taken_at")
+    await db.queue_backups.create_index([("queue_date", 1), ("taken_at", -1)])
+    await db.queue_latest.create_index("queue_date", unique=True)
